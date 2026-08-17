@@ -1,0 +1,243 @@
+/* Estilo profissional e moderno para o sistema
+   - Fundo neutro, cards nítidos e sombras suaves
+   - Navbar com degradê (verde → amarelo → vermelho)
+   - Tabela limpa, destaque elegante para linhas selecionadas
+   - Botões e formulários com cantos arredondados e feedback visual
+*/
+
+/* ---------- Variáveis ---------- */
+:root{
+  --bg: #e0dada;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --text: #0b1720;
+  --header-dark: rgba(8,12,16,0.9);
+  --shadow-soft: 0 6px 20px rgba(12,20,30,0.06);
+  --shadow-strong: 0 10px 30px rgba(12,20,30,0.10);
+  --accent-1: #2bb673;    /* verde */
+  --accent-2: #ffbf36;    /* amarelo */
+  --accent-3: #e04b4b;    /* vermelho */
+  --nav-gradient: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+  --radius: 10px;
+  --radius-sm: 8px;
+}
+
+/* Card de filtro: torna a caixa mais estreita e centralizada */
+.card-busca {
+  max-width: 1200px; /* largura máxima do card (ajuste para seu gosto: 500px, 600px, etc.) */
+  margin: 0 auto 1rem; /* centraliza horizontalmente e mantém espaçamento inferior */
+  padding: 0;         /* padding interno continua controlado por .card-busca .card-body */
+  border-radius: 20px;
+  box-shadow: 0 6px 14px rgba(12,20,30,0.04);
+  border: 1px solid rgba(10,15,20,0.03);
+}
+
+
+/* Em telas pequenas mantém 100% de largura */
+@media (max-width: 991px) {
+  .card-busca { max-width: 100%; margin: 0 0 1rem 0; }
+}
+
+
+/* Em telas pequenas mantém 100% de largura */
+@media (max-width: 991px) {
+  .card-busca { max-width: 100%; margin: 0 0 1rem 0; }
+}
+
+
+/* ---------- Reset / Base ---------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ---------- Navbar (degradê 3 cores) ---------- */
+.navbar-custom {
+  background-image: var(--nav-gradient);
+  color: #fff;
+  box-shadow: var(--shadow-strong);
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.navbar-custom .navbar-brand {
+  color: #fff;
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.navbar-custom .badge {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: .65rem;
+  padding: .2rem .45rem;
+}
+
+/* ---------- Container / Cards ---------- */
+.container-fluid { padding: 1.5rem 2rem; }
+.card, .card-busca, .tabela-container {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(10,15,20,0.04);
+}
+.card-busca { padding: 0; }
+
+/* Busca card internals */
+.card-busca .card-body { padding: 1.25rem; }
+
+/* ---------- Tabs ---------- */
+.nav-tabs { border-bottom: none; gap: .5rem; }
+.nav-tabs .nav-link {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: all .16s ease;
+}
+.nav-tabs .nav-link:hover { background: rgba(0,0,0,0.03); color: var(--text); }
+.nav-tabs .nav-link.active {
+  background: var(--card);
+  color: var(--text) !important;
+  border-bottom: 3px solid rgba(10,15,20,0.06) !important;
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- Tabela ---------- */
+.table-responsive { padding: .6rem; }
+.table {
+  margin-bottom: 0;
+  background: transparent;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+.table thead th {
+  background: linear-gradient(180deg,#24303a,#172027);
+  color: #fff;
+  border: 0;
+  vertical-align: middle;
+  font-weight: 700;
+  padding: 12px 16px;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+.table tbody tr {
+  background: #fff;
+  border-radius: 8px;
+}
+.table tbody tr:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(6,12,18,0.05);
+}
+.table td, .table th {
+  vertical-align: middle;
+  border: 0;
+  padding: 12px 14px;
+}
+
+/* Linha destacada (busca exata) */
+.table-warning {
+  background: linear-gradient(90deg, rgba(255,247,205,0.9), rgba(255,249,230,0.85));
+  box-shadow: 0 8px 24px rgba(255,200,60,0.06);
+}
+
+/* Hover highlight flash */
+.table-info { background: rgba(13,110,253,0.06) !important; transition: background .25s ease; }
+
+/* ---------- Badges e monospace ---------- */
+.badge.font-monospace {
+  font-family: "Roboto Mono", "Courier New", monospace;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  border-radius: 8px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.btn-success {
+  background: linear-gradient(180deg, #35b86a 0%, #2b9a57 100%);
+  border: none;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(43,154,87,0.12);
+}
+.btn-success:hover { filter: brightness(.96); }
+
+.btn-outline-secondary {
+  border-color: rgba(15,23,32,0.06);
+  color: #47535a;
+  background: rgba(255,255,255,0.98);
+}
+.btn-outline-primary {
+  border-color: rgba(10,90,170,0.12);
+}
+
+/* Icon tweaks */
+.fa-solid, .fa-regular { opacity: .95; }
+
+/* ---------- Painel direito (PDF / detalhes) ---------- */
+.card .card-header {
+  background: linear-gradient(90deg, rgba(6,12,18,0.9), rgba(6,12,18,0.7));
+  color: #fff;
+  border-bottom: none;
+  padding: 12px 16px;
+}
+.card .card-body {
+  min-height: 200px;
+  padding: 0;
+}
+.card .card-body .text-center i {
+  color: rgba(15,23,32,0.18);
+}
+
+/* PDF object responsive */
+.card .card-body object, .card .card-body embed {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: none;
+}
+
+/* ---------- Inputs / selects ---------- */
+.form-select, .form-control {
+  border-radius: 8px;
+  border: 1px solid rgba(15,23,32,0.06);
+  background: #fff;
+}
+.form-select:focus, .form-control:focus {
+  box-shadow: 0 8px 24px rgba(2,6,23,0.06);
+  border-color: rgba(11,110,253,0.18);
+  outline: none;
+}
+
+/* ---------- Modal ---------- */
+.modal-content { border-radius: 10px; overflow: hidden; }
+.modal-header { background: linear-gradient(90deg, rgba(0,0,0,0.85), rgba(0,0,0,0.65)); color: #fff; }
+.modal-footer { background: #fafafa; border-top: 0; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 991px) {
+  .container-fluid { padding: 1rem; }
+  .nav-tabs .nav-link { padding: 8px 10px; font-size: 13px; }
+  .table thead th { font-size: 13px; }
+  .card .card-header { padding: 10px 12px; }
+}
+
+/* ---------- Utility tweaks ---------- */
+.text-muted.small { color: var(--muted); }
+.font-monospace { font-family: "Roboto Mono", monospace; }
+
+/* End of stylesheet */

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle - Engenharia & Suprimentos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/estilo.css?v=999">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark navbar-custom mb-4">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fa-solid fa-layer-group me-2 text-info"></i>
+                <span class="fw-bold tracking-wide">Empressa X</span>
+                <span class="badge bg-secondary ms-3 fs-7" style="font-size: 0.65rem;">SISTEMA INTERNO</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4">
+
+        <!-- Bloco de mensagens flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-4">
+                    {% for category, message in messages %}
+                        {% set alert_type = 'info' %}
+                        {% if category == 'success' %}{% set alert_type = 'success' %}{% endif %}
+                        {% if category == 'danger' %}{% set alert_type = 'danger' %}{% endif %}
+                        <div class="alert alert-{{ alert_type }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h3 class="fw-bold text-dark mb-0">Rastreamento de Peças</h3>
+                <p class="text-muted mb-0 fs-5 fw-semibold">Controle de fluxo de fábrica e logística.</p>
+            </div>
+            <button class="btn btn-success fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalCadastro">
+                <i class="fa-solid fa-circle-plus me-2"></i>Novo Projeto / Upload PDF
+            </button>
+        </div>
+
+        <div class="card card-busca mb-10">
+            <div class="card-body p-4">
+                <form method="GET" action="/" class="row g-5 align-items-center">
+                    <input type="hidden" name="aba" value="{{ aba_atual }}">
+
+                    <div class="col-md-10">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-5 text-muted">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" name="busca" class="form-control border-start-5 ps-5" placeholder="Buscar por código do projeto..." value="{{ busca }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-info text-white fw-bold w-100 shadow-sm">
+                            <i class="fa-solid fa-filter me-2"></i>Aplicar Filtro
+                        </button>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <a href="/" class="btn btn-outline-dark w-100" title="Limpar filtros">Limpar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs mb-4 border-bottom-0">
+            <li class="nav-item">
+                <a class="nav-link {% if aba_atual == 'ENTRADA' %}active{% endif %}" href="{{ url_for('index', aba='ENTRADA', busca=busca, cliente=cliente, projeto_codigo=projeto_codigo, codigo_peca=codigo_peca, localizacao=localizacao) }}">
+                    <i class="fa-solid fa-file-import me-2"></i>1. Aguardando Medidas
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if aba_atual == 'ANDAMENTO' %}active{% endif %}" href="{{ url_for('index', aba='ANDAMENTO', busca=busca, cliente=cliente, projeto_codigo=projeto_codigo, codigo_peca=codigo_peca, localizacao=localizacao) }}">
+                    <i class="fa-solid fa-person-digging me-2"></i>2. Em Execução
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if aba_atual == 'SAIDA' %}active{% endif %}" href="{{ url_for('index', aba='SAIDA', busca=busca, cliente=cliente, projeto_codigo=projeto_codigo, codigo_peca=codigo_peca, localizacao=localizacao) }}">
+                    <i class="fa-solid fa-truck-ramp-box me-2"></i>3. Saída 
+                </a>
+            </li>
+        </ul>
+
+        <div class="row">
+
+            <div class="col-lg-7 mb-4">
+                <div class="table-responsive tabela-container bg-white shadow-sm rounded-3">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="ps-4 py-3">Código / Cliente</th>
+                                <th class="py-3">Peça (Descrição/Cód)</th>
+                                <th class="py-3">📍 Localização Atual</th>
+                                <th class="py-3">⚙️ Status Geral</th>
+                                <th class="pe-4 py-3 text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if dados %}
+                                {% for linha in dados %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <span class="badge bg-dark font-monospace mb-1">{{ linha.proj_codigo }}</span><br>
+                                        <small class="text-muted fw-bold">{{ linha.proj_cliente }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark d-block">{{ linha.nome_peca }}</span>
+                                        <small class="text-secondary font-monospace">{{ linha.codigo_peca }}</small>
+                                    </td>
+                                    <td>
+                                        <select name="localizacao" form="form-{{ linha.peca_id }}" class="form-select form-select-sm border-primary-subtle py-1" style="min-width: 150px;">
+                                            <option value="Aguardando Medidas" {% if linha.localizacao == 'Aguardando Medidas' %}selected{% endif %}>Aguardando Medidas</option>
+                                            <option value="Corte / Fábrica" {% if linha.localizacao == 'Corte / Fábrica' %}selected{% endif %}>Solda</option>
+                                            <option value="Pintura e Acabamento" {% if linha.localizacao == 'Pintura e Acabamento' %}selected{% endif %}>Pintura e Montagem</option>
+                                            <option value="Expedição / Logística" {% if linha.localizacao == 'Expedição / Logística' %}selected{% endif %}>Envidraçamento</option>
+                                            <option value="Canteiro de Obras" {% if linha.localizacao == 'Canteiro de Obras' %}selected{% endif %}>Qualidade / Embalagem</option>
+                                            <option value="Expedição / Logística" {% if linha.localizacao == 'Expedição / Logística' %}selected{% endif %}>Expedição</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="status" form="form-{{ linha.peca_id }}" class="form-select form-select-sm border-warning-subtle py-1" style="min-width: 130px;">
+                                            <option value="ENTRADA" {% if linha.status == 'ENTRADA' %}selected{% endif %}>Aguardando</option>
+                                            <option value="ANDAMENTO" {% if linha.status == 'ANDAMENTO' %}selected{% endif %}>Produção</option>
+                                            <option value="SAIDA" {% if linha.status == 'SAIDA' %}selected{% endif %}>Expedição</option>
+                                        </select>
+                                    </td>
+
+                                    <td class="pe-4 text-center">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <!-- Botão Salvar -->
+                                            <form method="POST" action="/atualizar" id="form-{{ linha.peca_id }}">
+                                                <input type="hidden" name="peca_id" value="{{ linha.peca_id }}">
+                                                <input type="hidden" name="proj_id" value="{{ linha.proj_id }}">
+                                                <input type="hidden" name="aba_atual" value="{{ aba_atual }}">
+                                                <button type="submit" class="btn btn-success btn-sm shadow-sm px-2 py-1" title="Salvar Alterações">
+                                                    <i class="fa-solid fa-floppy-disk"></i>
+                                                </button>
+                                            </form>
+
+                                            <!-- Botão Editar Projeto -->
+                                            <button type="button"
+                                                    class="btn btn-outline-primary btn-sm shadow-sm px-2 py-1 btn-editar-projeto"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalEditarProjeto"
+                                                    data-proj-id="{{ linha.proj_id }}"
+                                                    data-proj-codigo="{{ linha.proj_codigo }}"
+                                                    data-proj-nome="{{ linha.proj_nome }}"
+                                                    data-proj-cliente="{{ linha.proj_cliente }}"
+                                                    data-proj-pdf="{{ linha.pdf_arquivo or '' }}"
+                                                    title="Editar Projeto">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+
+                                            <!-- Botão Ver documento -->
+                                            <a class="btn btn-outline-secondary btn-sm" 
+                                               href="{{ url_for('index', aba=aba_atual, busca=busca, cliente=cliente, projeto_codigo=projeto_codigo, codigo_peca=codigo_peca, localizacao=localizacao, view_pdf=linha.pdf_arquivo) }}"
+                                               title="Ver documento"
+                                               {% if not linha.pdf_arquivo %}aria-disabled="true" tabindex="-1" class="btn btn-outline-secondary btn-sm disabled"{% endif %}>
+                                                <i class="fa-solid fa-eye"></i>
+                                            </a>
+
+                                            <!-- Botão Excluir Peça -->
+                                            <form method="POST" action="/excluir_peca" onsubmit="return confirm('Tem certeza que deseja excluir esta peça?');">
+                                                <input type="hidden" name="peca_id" value="{{ linha.peca_id }}">
+                                                <input type="hidden" name="aba_atual" value="{{ aba_atual }}">
+                                                <button type="submit" class="btn btn-danger btn-sm shadow-sm px-2 py-1" title="Excluir Peça">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="fa-regular fa-folder-open fa-3x mb-3 text-secondary opacity-50"></i>
+                                        <p class="mb-0">Nenhum registro encontrado para esta busca.</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Painel direito: mostra PDF somente quando há selected_pdf -->
+            <div class="col-lg-5 mb-4">
+                <div class="card shadow-sm border-0 rounded-3 overflow-hidden bg-white" style="height: 600px;">
+                    <div class="card-header bg-dark text-white fw-bold d-flex align-items-center justify-content-between py-3">
+                        <span><i class="fa-solid fa-file-pdf me-2 text-danger"></i> Desenho Técnico / Documentação</span>
+                        {% if mostra_painel_pdf and selected_pdf %}
+                            <span class="badge bg-info text-dark font-monospace" style="font-size: 0.75rem;">{{ selected_pdf }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body p-0 h-100 bg-light d-flex align-items-center justify-content-center">
+                        {% if mostra_painel_pdf and selected_pdf %}
+                            <object data="{{ url_for('static', filename='uploads/' + selected_pdf) }}" type="application/pdf" width="100%" height="100%">
+                                <p class="m-3">Não foi possível carregar o PDF. <a href="{{ url_for('static', filename='uploads/' + selected_pdf) }}" target="_blank">Abrir em nova aba</a></p>
+                            </object>
+                        {% else %}
+                            <div class="text-center p-4">
+                            {% if dados|length == 0 %}
+                                <i class="fa-regular fa-folder-open fa-3x mb-3 text-secondary opacity-50"></i>
+                                <h5 class="mb-1">Nenhum registro encontrado</h5>
+                                <p class="small text-secondary px-3">Aplique um filtro ou crie um projeto para começar.</p>
+                            {% else %}
+                                <i class="fa-regular fa-file-pdf fa-3x mb-3 text-secondary opacity-50"></i>
+                                <h5 class="mb-1">Nenhum documento selecionado</h5>
+                                <p class="small text-secondary px-3">Use o botão "Ver" ao lado da peça para abrir o documento.</p>
+                            {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <!-- /Painel direito -->
+
+        </div>
+    </div>
+
+    <!-- Modal Editar Projeto (único, fora do loop) -->
+    <div class="modal fade" id="modalEditarProjeto" tabindex="-1" aria-labelledby="modalEditarProjetoLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-dark text-white">
+            <h5 class="modal-title fw-bold" id="modalEditarProjetoLabel"><i class="fa-solid fa-pen-to-square me-2"></i>Editar Projeto</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form method="POST" action="/editar_projeto" enctype="multipart/form-data">
+            <div class="modal-body p-4">
+              <input type="hidden" name="projeto_id" id="edit_projeto_id">
+              <input type="hidden" name="aba_atual" value="{{ aba_atual }}">
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Código do Projeto</label>
+                <input type="text" id="edit_projeto_codigo" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Nome do Projeto</label>
+                <input type="text" name="nome_projeto" id="edit_projeto_nome" class="form-control form-control-sm" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Nome do Cliente</label>
+                <input type="text" name="cliente" id="edit_projeto_cliente" class="form-control form-control-sm" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Substituir Documento (opcional)</label>
+                <input type="file" name="pdf_arquivo" id="edit_pdf_arquivo" class="form-control form-control-sm" accept="application/pdf, image/*">
+                <div class="form-text small text-muted mt-1">Se não enviar arquivo, o documento atual permanece.</div>
+                <div class="small text-muted mt-2">Arquivo atual: <span id="edit_arquivo_atual">nenhum</span></div>
+              </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+              <button type="button" class="btn btn-secondary btn-sm fw-bold" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm fw-bold px-4">Salvar alterações</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Cadastro -->
+    <div class="modal fade" id="modalCadastro" tabindex="-1" aria-labelledby="modalCadastroLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="modalCadastroLabel"><i class="fa-solid fa-file-arrow-up me-2 text-success"></i>Cadastrar Projeto & Upload</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="/cadastrar" enctype="multipart/form-data">
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Código do Projeto</label>
+                                <input type="text" name="codigo" class="form-control form-control-sm" placeholder="Ex: PRJ-202" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Nome do Cliente</label>
+                                <input type="text" name="cliente" class="form-control form-control-sm" placeholder="Ex: Cliente XYZ" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">Nome do Projeto</label>
+                                <input type="text" name="nome_projeto" class="form-control form-control-sm" placeholder="Ex: Estrutura Galpão B" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Código da Peça</label>
+                                <input type="text" name="codigo_peca" class="form-control form-control-sm" placeholder="Ex: VIG-99" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Nome da Peça</label>
+                                <input type="text" name="nome_peca" class="form-control form-control-sm" placeholder="Ex: Perfil PVC Reforçado" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Localização Inicial</label>
+                                <select name="localizacao" class="form-select form-select-sm">
+                                    <option value="Almoxarifado Central">Aguardando Medidas</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Aba Inicial</label>
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="ENTRADA">Aguardando</option>
+                                    <option value="ANDAMENTO">Produção</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <div class="mb-3">
+                                    <label for="pdf_arquivo" class="form-label fw-bold text-secondary">Documento Técnico / Imagem do Projeto</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light text-secondary border-end-0">
+                                            <i class="fa-solid fa-file-image"></i>
+                                        </span>
+                                        <input type="file" class="form-control border-start-0" id="pdf_arquivo" name="pdf_arquivo" accept="application/pdf, image/*">
+                                    </div>
+                                    <div class="form-text text-muted">Formatos aceitos: PDFs ou Imagens (PNG, JPG).</div>
+                                    <div class="small text-muted mt-1">Arquivo selecionado: <span id="arquivoNome">nenhum</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light border-top-0">
+                        <button type="button" class="btn btn-secondary btn-sm fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success btn-sm fw-bold px-4">Salvar e Enviar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Exibe nome do arquivo selecionado no modal de cadastro
+        document.addEventListener('DOMContentLoaded', function () {
+            var input = document.getElementById('pdf_arquivo');
+            var nomeSpan = document.getElementById('arquivoNome');
+            if (input) {
+                input.addEventListener('change', function (e) {
+                    var file = e.target.files[0];
+                    nomeSpan.textContent = file ? file.name : 'nenhum';
+                });
+            }
+
+            // Preenche o modal de edição quando for aberto
+            var editarModal = document.getElementById('modalEditarProjeto');
+            if (editarModal) {
+                editarModal.addEventListener('show.bs.modal', function (event) {
+                    var button = event.relatedTarget;
+                    var projId = button.getAttribute('data-proj-id') || '';
+                    var projCodigo = button.getAttribute('data-proj-codigo') || '';
+                    var projNome = button.getAttribute('data-proj-nome') || '';
+                    var projCliente = button.getAttribute('data-proj-cliente') || '';
+                    var projPdf = button.getAttribute('data-proj-pdf') || '';
+
+                    document.getElementById('edit_projeto_id').value = projId;
+                    document.getElementById('edit_projeto_codigo').value = projCodigo;
+                    document.getElementById('edit_projeto_nome').value = projNome;
+                    document.getElementById('edit_projeto_cliente').value = projCliente;
+                    document.getElementById('edit_arquivo_atual').textContent = projPdf ? projPdf : 'nenhum';
+
+                    // limpa campo de arquivo quando abrir
+                    var fileInput = document.getElementById('edit_pdf_arquivo');
+                    if (fileInput) fileInput.value = '';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
